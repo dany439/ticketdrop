@@ -1,0 +1,22 @@
+info:
+  name: Remove tier after publish - 409
+  type: http
+  seq: 24
+
+http:
+  method: DELETE
+  url: http://localhost:8080/events/{{eventId}}/tiers/{{tierId}}
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

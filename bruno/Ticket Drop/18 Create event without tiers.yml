@@ -1,0 +1,35 @@
+info:
+  name: Create event without tiers
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: http://localhost:8080/events
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Empty Event",
+        "venue": "The big venue",
+        "city": "Tripoli",
+        "date": "2027-06-01T20:00:00"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("emptyEventId", res.body.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

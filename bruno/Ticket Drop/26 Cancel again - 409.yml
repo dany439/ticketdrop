@@ -1,0 +1,22 @@
+info:
+  name: Cancel again - 409
+  type: http
+  seq: 26
+
+http:
+  method: POST
+  url: http://localhost:8080/events/{{eventId}}/cancel
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

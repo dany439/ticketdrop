@@ -1,0 +1,30 @@
+info:
+  name: Add tier invalid body - 400
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://localhost:8080/events/{{eventId}}/tiers
+  body:
+    type: json
+    data: |-
+      {
+        "name": "",
+        "price": -5,
+        "capacity": 0
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
