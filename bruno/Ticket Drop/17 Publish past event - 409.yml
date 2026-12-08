@@ -1,0 +1,22 @@
+info:
+  name: Publish past event - 409
+  type: http
+  seq: 17
+
+http:
+  method: POST
+  url: http://localhost:8080/events/{{pastEventId}}/publish
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,30 @@
+info:
+  name: Add tier duplicate name - 409
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://localhost:8080/events/{{eventId}}/tiers
+  body:
+    type: json
+    data: |-
+      {
+        "name": "vip",
+        "price": 50.00,
+        "capacity": 100
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

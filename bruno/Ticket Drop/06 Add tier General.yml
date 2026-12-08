@@ -1,0 +1,34 @@
+info:
+  name: Add tier General
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: http://localhost:8080/events/{{eventId}}/tiers
+  body:
+    type: json
+    data: |-
+      {
+        "name": "General",
+        "price": 20.00,
+        "capacity": 500
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("generalTierId", res.body.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
