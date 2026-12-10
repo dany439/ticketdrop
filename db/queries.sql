@@ -58,7 +58,12 @@ SELECT e.title, e.start_date_time
     HAVING COUNT(s.quantity) = 0;
 
 --8
-SELECT DISTINCT ON (u.id) u.name, o.id order_id, o.order_date
-    FROM users u JOIN orders o ON o.user_id = u.id
-    ORDER BY u.id, o.order_date DESC;
+SELECT  u.name, o.id order_id, o.order_date
+FROM users u CROSS JOIN LATERAL (
+    SELECT id, order_date
+    FROM orders o
+    WHERE u.id = user_id
+    ORDER BY order_date DESC
+        LIMIT 1
+        ) AS o;
 
