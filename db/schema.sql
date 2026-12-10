@@ -103,3 +103,6 @@ CREATE TABLE tickets (
     CONSTRAINT tickets_fk_order_items FOREIGN KEY (order_item_id) REFERENCES order_items,
     CONSTRAINT tickets_status_not_allowed CHECK (status IN ('VALID', 'USED', 'REFUNDED'))
 );
+
+CREATE INDEX orders_user_id_order_date_idx ON orders (user_id, order_date DESC);
+ANALYZE orders;
