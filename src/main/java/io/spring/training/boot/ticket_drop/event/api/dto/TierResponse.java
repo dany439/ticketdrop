@@ -5,7 +5,4 @@ import java.util.UUID;
 
 public record TierResponse(UUID id, String name, BigDecimal price, int capacity, int sold) {
 
-//    public static TierResponse from(TicketTier tier) {
-//        return new TierResponse(tier.getId(), tier.getName(), tier.getPrice(), tier.getCapacity(), tier.getSold() );
-//    }
 }

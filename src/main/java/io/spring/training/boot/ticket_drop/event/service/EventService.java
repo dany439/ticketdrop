@@ -44,7 +44,8 @@ public class EventService {
     private Event eventRequestToEvent(CreateEventRequest request){
         return new Event(request.name(), request.date(),
                 organizationRepository.findById(request.orgId()).orElseThrow(() -> new OrganizationNotFoundException(request.orgId())),
-                venueRepository.findById(request.venueId()).orElseThrow(() -> new VenueNotFoundException(request.venueId())));
+                venueRepository.findById(request.venueId()).orElseThrow(() -> new VenueNotFoundException(request.venueId())),
+                request.category());
     }
 
     private TicketTier tierRequestToTier(CreateTierRequest request){

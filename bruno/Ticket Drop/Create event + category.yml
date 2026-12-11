@@ -1,0 +1,37 @@
+info:
+  name: Create event + category
+  type: http
+  seq: 28
+
+http:
+  method: POST
+  url: http://localhost:8080/events
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Coachella",
+        "venueId": "00000000-0000-0000-0000-000000000001",
+        "orgId": "00000000-0000-0000-0000-000000000001",
+        "date": "2027-06-01T20:00:00+03:00",
+        "category" : "CONCERT"
+      }
+  auth: inherit
+
+runtime:
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.id
+        method: jsonq
+      variable:
+        name: eventId
+        scope: runtime
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

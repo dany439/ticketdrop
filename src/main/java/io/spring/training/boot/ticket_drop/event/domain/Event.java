@@ -25,6 +25,10 @@ public class Event {
     @Enumerated(EnumType.STRING)
     private EventStatus status;
 
+    @Column(name= "category")
+    @Enumerated(EnumType.STRING)
+    private EventCategory category;
+
     @Column(name = "start_date_time")
     private OffsetDateTime date;
 
@@ -42,12 +46,13 @@ public class Event {
     protected Event() {
     }
 
-    public Event(String name, OffsetDateTime date, Organization organization, Venue venue) {
+    public Event(String name, OffsetDateTime date, Organization organization, Venue venue, EventCategory category) {
         this.name = name;
         this.date = date;
         this.organization = organization;
         this.venue = venue;
         this.status = EventStatus.DRAFT;
+        this.category = category != null ? category : EventCategory.OTHER;
     }
 
     public String getName() {
@@ -72,6 +77,10 @@ public class Event {
 
     public EventStatus getStatus() {
         return status;
+    }
+
+    public EventCategory getCategory() {
+        return category;
     }
 
     public List<TicketTier> getTiers() {
