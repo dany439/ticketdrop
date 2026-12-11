@@ -5,6 +5,7 @@ import io.spring.training.boot.ticket_drop.event.domain.EventRuleViolationExcept
 import io.spring.training.boot.ticket_drop.event.domain.TierNotFoundException;
 import io.spring.training.boot.ticket_drop.organization.domain.OrganizationNotFoundException;
 import io.spring.training.boot.ticket_drop.venue.domain.VenueNotFoundException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -33,5 +34,10 @@ public class EventExceptionHandler {
     @ExceptionHandler({OrganizationNotFoundException.class, VenueNotFoundException.class})
     public ProblemDetail handleReferencedNotFound(RuntimeException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(422), ex.getMessage());
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ProblemDetail handleInvalidProperty(PropertyReferenceException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 }

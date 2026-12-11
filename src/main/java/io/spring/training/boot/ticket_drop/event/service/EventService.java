@@ -11,17 +11,20 @@ import io.spring.training.boot.ticket_drop.event.domain.EventNotFoundException;
 import io.spring.training.boot.ticket_drop.event.domain.EventStatus;
 import io.spring.training.boot.ticket_drop.event.domain.TicketTier;
 import io.spring.training.boot.ticket_drop.event.repository.EventRepository;
+import io.spring.training.boot.ticket_drop.event.repository.EventSpecification;
 import io.spring.training.boot.ticket_drop.organization.domain.OrganizationNotFoundException;
 import io.spring.training.boot.ticket_drop.organization.repository.OrganizationRepository;
 import io.spring.training.boot.ticket_drop.venue.domain.VenueNotFoundException;
 import io.spring.training.boot.ticket_drop.venue.repository.VenueRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -66,16 +69,23 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<EventResponse> list(String city, LocalDate from, LocalDate to, EventStatus status){
-        List<Event> events = eventRepository.findAll();
+    public PagedModel<EventResponse> list(String city, LocalDate from, LocalDate to, EventStatus status, Pageable pageable){
+        Specification<Event> spec = Specification.unrestricted();
+        if ((city != null) && !city.isBlank())
+            spec = spec.and(EventSpecification.inCity(city));
 
-        return events.stream().filter(event -> city == null || city.isBlank() || event.getVenue().getCity().equalsIgnoreCase(city))
-                .filter(event -> from == null || !event.getDate().toLocalDate().isBefore(from))
-                .filter(event -> to == null || !event.getDate().toLocalDate().isAfter(to))
-                .filter(event -> status == null || event.getStatus() == status)
-                .sorted(Comparator.comparing(Event::getDate))
-                .map(eventMapper::toResponse)
-                .toList();
+        if (from != null)
+            spec = spec.and(EventSpecification.onOrAfter(from));
+
+        if (to != null)
+            spec = spec.and(EventSpecification.onOrBefore(to));
+
+        if (status != null)
+            spec = spec.and(EventSpecification.hasStatus(status));
+
+        Page<Event> page = eventRepository.findAll(spec, pageable);
+
+        return new PagedModel<>(page.map(eventMapper::toResponse));
     }
 
     @Transactional
