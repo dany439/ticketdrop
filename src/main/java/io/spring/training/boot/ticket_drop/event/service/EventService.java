@@ -4,6 +4,8 @@ import io.spring.training.boot.ticket_drop.event.api.dto.CreateEventRequest;
 import io.spring.training.boot.ticket_drop.event.api.dto.CreateTierRequest;
 import io.spring.training.boot.ticket_drop.event.api.dto.EventResponse;
 import io.spring.training.boot.ticket_drop.event.api.dto.TierResponse;
+import io.spring.training.boot.ticket_drop.event.api.mapper.EventMapper;
+import io.spring.training.boot.ticket_drop.event.api.mapper.TierMapper;
 import io.spring.training.boot.ticket_drop.event.domain.Event;
 import io.spring.training.boot.ticket_drop.event.domain.EventNotFoundException;
 import io.spring.training.boot.ticket_drop.event.domain.EventStatus;
@@ -28,11 +30,15 @@ public class EventService {
     private final EventRepository eventRepository;
     private final OrganizationRepository organizationRepository;
     private final VenueRepository venueRepository;
+    private final EventMapper eventMapper;
+    private final TierMapper tierMapper;
 
-    public EventService(EventRepository eventRepository, OrganizationRepository organizationRepository, VenueRepository venueRepository) {
+    public EventService(EventRepository eventRepository, OrganizationRepository organizationRepository, VenueRepository venueRepository, EventMapper eventMapper, TierMapper tierMapper) {
         this.eventRepository = eventRepository;
         this.organizationRepository = organizationRepository;
         this.venueRepository = venueRepository;
+        this.eventMapper = eventMapper;
+        this.tierMapper = tierMapper;
     }
 
     private Event eventRequestToEvent(CreateEventRequest request){
@@ -49,13 +55,13 @@ public class EventService {
     public EventResponse create(CreateEventRequest request){
         Event event = eventRequestToEvent(request);
         eventRepository.save(event);
-        return EventResponse.from(event);
+        return eventMapper.toResponse(event);
     }
 
     @Transactional(readOnly = true)
     public EventResponse getById(UUID id){
         Event event = eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
-        return EventResponse.from(event);
+        return eventMapper.toResponse(event);
     }
 
     @Transactional(readOnly = true)
@@ -67,7 +73,7 @@ public class EventService {
                 .filter(event -> to == null || !event.getDate().toLocalDate().isAfter(to))
                 .filter(event -> status == null || event.getStatus() == status)
                 .sorted(Comparator.comparing(Event::getDate))
-                .map(EventResponse::from)
+                .map(eventMapper::toResponse)
                 .toList();
     }
 
@@ -77,7 +83,7 @@ public class EventService {
         TicketTier tier = tierRequestToTier(request);
         event.addTier(tier);
         eventRepository.flush();
-        return TierResponse.from(tier);
+        return tierMapper.toResponse(tier);
     }
 
     @Transactional
@@ -90,13 +96,13 @@ public class EventService {
     public EventResponse publish(UUID id){
         Event event = eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
         event.publish(OffsetDateTime.now());
-        return EventResponse.from(event);
+        return eventMapper.toResponse(event);
     }
 
     @Transactional
     public EventResponse cancel(UUID id){
         Event event = eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
         event.cancel();
-        return EventResponse.from(event);
+        return eventMapper.toResponse(event);
     }
 }
