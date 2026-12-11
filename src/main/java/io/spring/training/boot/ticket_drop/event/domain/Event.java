@@ -1,43 +1,68 @@
 package io.spring.training.boot.ticket_drop.event.domain;
 
-import java.time.LocalDateTime;
+import io.spring.training.boot.ticket_drop.organization.domain.Organization;
+import io.spring.training.boot.ticket_drop.venue.domain.Venue;
+import jakarta.persistence.*;
+
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class Event {
-    private final UUID id;
-    private String name;
-    private String venue;
-    private String city;
-    private LocalDateTime date;
-    private EventStatus status;
-    private List<TicketTier> tiers;
+import static jakarta.persistence.CascadeType.ALL;
 
-    public Event(String name, String venue, String city, LocalDateTime date) {
-        this.id = UUID.randomUUID();
+@Entity
+@Table(name = "events")
+public class Event {
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(name = "title")
+    private String name;
+
+    @Column(name= "status")
+    @Enumerated(EnumType.STRING)
+    private EventStatus status;
+
+    @Column(name = "start_date_time")
+    private OffsetDateTime date;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name="org_id")
+    private Organization organization;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name="venue_id")
+    private Venue venue;
+
+    @OneToMany(mappedBy = "event", cascade = ALL, orphanRemoval = true)
+    private List<TicketTier> tiers = new ArrayList<>();
+
+    protected Event() {
+    }
+
+    public Event(String name, OffsetDateTime date, Organization organization, Venue venue) {
         this.name = name;
-        this.venue = venue;
-        this.city = city;
         this.date = date;
-        status = EventStatus.DRAFT;
-        tiers = new ArrayList<>();
+        this.organization = organization;
+        this.venue = venue;
+        this.status = EventStatus.DRAFT;
     }
 
     public String getName() {
         return name;
     }
 
+    public Organization getOrganization() {
+        return organization;
+    }
 
-    public String getVenue() {
+    public Venue getVenue() {
         return venue;
     }
 
-    public String getCity() {
-        return city;
-    }
-
-    public LocalDateTime getDate() {
+    public OffsetDateTime getDate() {
         return date;
     }
 
@@ -53,7 +78,7 @@ public class Event {
         return List.copyOf(tiers);
     }
 
-    public void publish(LocalDateTime now){
+    public void publish(OffsetDateTime now){
         if (status != EventStatus.DRAFT)
             throw new EventRuleViolationException("Only a DRAFT can be published, this one is " + status);
 
@@ -82,6 +107,7 @@ public class Event {
         if (exists)
             throw new EventRuleViolationException("Tier '" + tier.getName() + "' already exists");
         tiers.add(tier);
+        tier.setEvent(this);
     }
 
     public void removeTier(UUID tierID){
