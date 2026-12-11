@@ -11,8 +11,8 @@ http:
     data: |-
       {
         "name": "",
-        "venue": "",
-        "city": ""
+        "venueId": null,
+        "orgId": null
       }
   auth: inherit
 

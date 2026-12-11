@@ -4,11 +4,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.UUID;
 
 public record CreateEventRequest(
         @NotBlank @Size(max=100) String name,
-        @NotBlank @Size(max=100)String venue,
-        @NotBlank @Size(max=100)String city,
-        @NotNull LocalDateTime date) {
+        @NotNull UUID venueId,
+        @NotNull UUID orgId,
+        @NotNull OffsetDateTime date) {
 }

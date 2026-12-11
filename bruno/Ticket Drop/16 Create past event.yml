@@ -11,9 +11,9 @@ http:
     data: |-
       {
         "name": "Old Concert",
-        "venue": "The big venue",
-        "city": "Beirut",
-        "date": "2020-01-01T20:00:00"
+        "venueId": "00000000-0000-0000-0000-000000000001",
+        "orgId": "00000000-0000-0000-0000-000000000001",
+        "date": "2020-01-01T20:00:00+02:00"
       }
   auth: inherit
 
