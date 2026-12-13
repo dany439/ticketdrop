@@ -64,7 +64,7 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public EventResponse getById(UUID id){
-        Event event = eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
+        Event event = eventRepository.findWithTiersById(id).orElseThrow(() -> new EventNotFoundException(id));
         return eventMapper.toResponse(event);
     }
 
