@@ -6,15 +6,12 @@ import io.spring.training.boot.ticket_drop.event.api.dto.EventResponse;
 import io.spring.training.boot.ticket_drop.event.api.dto.TierResponse;
 import io.spring.training.boot.ticket_drop.event.api.mapper.EventMapper;
 import io.spring.training.boot.ticket_drop.event.api.mapper.TierMapper;
-import io.spring.training.boot.ticket_drop.event.domain.Event;
-import io.spring.training.boot.ticket_drop.event.domain.EventNotFoundException;
-import io.spring.training.boot.ticket_drop.event.domain.EventStatus;
-import io.spring.training.boot.ticket_drop.event.domain.TicketTier;
+import io.spring.training.boot.ticket_drop.event.domain.*;
 import io.spring.training.boot.ticket_drop.event.repository.EventRepository;
 import io.spring.training.boot.ticket_drop.event.repository.EventSpecification;
-import io.spring.training.boot.ticket_drop.organization.domain.OrganizationNotFoundException;
+import io.spring.training.boot.ticket_drop.organization.domain.Organization;
 import io.spring.training.boot.ticket_drop.organization.repository.OrganizationRepository;
-import io.spring.training.boot.ticket_drop.venue.domain.VenueNotFoundException;
+import io.spring.training.boot.ticket_drop.venue.domain.Venue;
 import io.spring.training.boot.ticket_drop.venue.repository.VenueRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -46,8 +43,8 @@ public class EventService {
 
     private Event eventRequestToEvent(CreateEventRequest request){
         return new Event(request.name(), request.date(),
-                organizationRepository.findById(request.orgId()).orElseThrow(() -> new OrganizationNotFoundException(request.orgId())),
-                venueRepository.findById(request.venueId()).orElseThrow(() -> new VenueNotFoundException(request.venueId())),
+                organizationRepository.findById(request.orgId()).orElseThrow(() -> new ReferencedEntityNotFoundException(Organization.class.getSimpleName(), request.orgId())),
+                venueRepository.findById(request.venueId()).orElseThrow(() -> new ReferencedEntityNotFoundException(Venue.class.getSimpleName(), request.venueId())),
                 request.category());
     }
 
