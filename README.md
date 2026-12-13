@@ -70,3 +70,7 @@ docker compose exec db psql -U ticketdrop -d ticketdrop   # open a psql shell
 \x auto        vertical output for wide rows
 \q             quit
 ```
+
+### N + 1 on GET /events
+it used to take about 100+ queries to fetch 50 events due to having to fetch venues, tiers, and organizations individually. \
+After adding `spring.jpa.properties.hibernate.default_batch_fetch_size=50` it takes about 5 queries, and up to 8 with 100 events.

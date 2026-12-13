@@ -14,6 +14,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +25,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 
 @Tag(name = "Events", description = "Create events, manage their ticket tiers, publish and cancel them")
@@ -61,17 +63,18 @@ public class EventController {
         return ResponseEntity.ok(response);
     }
 
-    @Operation(summary = "List events", description = "All filters are optional. Dates are ISO (yyyy-MM-dd) and inclusive. Results are sorted by date, earliest first.")
+    @Operation(summary = "List events", description = "All filters are optional. Dates are ISO (yyyy-MM-dd) and inclusive; city is case-insensitive. Paged: page is 0-based, size defaults to 20 (max 100), sort is field,direction, e.g. date,desc or name,asc. Default sort is date ascending.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Matching events"),
-            @ApiResponse(responseCode = "400", description = "Invalid date or status filter", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            @ApiResponse(responseCode = "400", description = "Invalid date, status or sort property", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @GetMapping
-    public ResponseEntity<List<EventResponse>> findAll(@RequestParam(required = false) String city,
-                                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-                                                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
-                                                       @RequestParam(required = false) EventStatus status) {
-        var response = eventService.list(city, from, to, status);
+    public ResponseEntity<PagedModel<EventResponse>> findAll(@RequestParam(required = false) String city,
+                                                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                                             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                                                             @RequestParam(required = false) EventStatus status,
+                                                             @PageableDefault(size = 20, sort = "date") Pageable pageable) {
+        var response = eventService.list(city, from, to, status, pageable);
         return ResponseEntity.ok(response);
     }
 

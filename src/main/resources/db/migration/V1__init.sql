@@ -1,12 +1,12 @@
-DROP TABLE IF EXISTS tickets;
-DROP TABLE IF EXISTS order_items;
-DROP TABLE IF EXISTS orders;
-DROP TABLE IF EXISTS holds;
-DROP TABLE IF EXISTS ticket_tiers;
-DROP TABLE IF EXISTS events;
-DROP TABLE IF EXISTS venues;
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS organizations;
+-- DROP TABLE IF EXISTS tickets;
+-- DROP TABLE IF EXISTS order_items;
+-- DROP TABLE IF EXISTS orders;
+-- DROP TABLE IF EXISTS holds;
+-- DROP TABLE IF EXISTS ticket_tiers;
+-- DROP TABLE IF EXISTS events;
+-- DROP TABLE IF EXISTS venues;
+-- DROP TABLE IF EXISTS users;
+-- DROP TABLE IF EXISTS organizations;
 
 
 CREATE TABLE organizations (
@@ -42,7 +42,7 @@ CREATE TABLE events (
     venue_id uuid NOT NULL,
     CONSTRAINT events_fk_venues FOREIGN KEY (venue_id) REFERENCES venues,
     CONSTRAINT events_fk_org FOREIGN KEY (org_id) REFERENCES organizations,
-    CONSTRAINT event_status_not_allowed CHECK (status IN ('DRAFT', 'PUBLISHED', 'CANCELED', 'SALES_CLOSED'))
+    CONSTRAINT event_status_not_allowed CHECK (status IN ('DRAFT', 'PUBLISHED', 'CANCELLED', 'SALES_CLOSED'))
 );
 
 CREATE TABLE ticket_tiers (
@@ -78,7 +78,7 @@ CREATE TABLE orders (
     user_id uuid,
     order_date timestamptz NOT NULL DEFAULT now(),
     status text NOT NULL DEFAULT 'CONFIRMED',
-    CONSTRAINT orders_status_not_allowed CHECK (status IN ('CONFIRMED', 'CANCELED', 'REFUNDED')),
+    CONSTRAINT orders_status_not_allowed CHECK (status IN ('CONFIRMED', 'CANCELLED', 'REFUNDED')),
     CONSTRAINT orders_fk_user FOREIGN KEY (user_id) REFERENCES users ON DELETE SET NULL
 );
 
@@ -105,4 +105,3 @@ CREATE TABLE tickets (
 );
 
 CREATE INDEX orders_user_id_order_date_idx ON orders (user_id, order_date DESC);
-ANALYZE orders;

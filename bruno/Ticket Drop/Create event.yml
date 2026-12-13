@@ -11,9 +11,9 @@ http:
     data: |-
       {
         "name": "Summer Fest",
-        "venue": "The big venue",
-        "city": "Beirut",
-        "date": "2027-06-01T20:00:00"
+        "venueId": "00000000-0000-0000-0000-000000000001",
+        "orgId": "00000000-0000-0000-0000-000000000001",
+        "date": "2027-06-01T20:00:00+03:00"
       }
   auth: inherit
 
