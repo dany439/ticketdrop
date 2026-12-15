@@ -1,12 +1,11 @@
-package io.spring.training.boot.ticket_drop.event.api.mapper;
+package io.spring.training.boot.ticket_drop.event.application.view;
 
-import io.spring.training.boot.ticket_drop.event.api.dto.EventResponse;
 import io.spring.training.boot.ticket_drop.event.domain.Event;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", uses = TierMapper.class)
-public interface EventMapper {
+@Mapper(componentModel = "spring", uses = TierViewMapper.class)
+public interface EventViewMapper {
 
     @Mapping(source = "organization.id", target = "orgId")
     @Mapping(source = "organization.name", target = "org")
@@ -14,6 +13,6 @@ public interface EventMapper {
     @Mapping(source = "venue.name", target = "venue")
     @Mapping(source = "venue.city", target = "city")
     @Mapping(source = "venue.address", target = "address")
-    EventResponse toResponse(Event event);
+    EventView toView(Event event);
 
 }

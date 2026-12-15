@@ -2,26 +2,22 @@ package io.spring.training.boot.ticket_drop.event.application;
 
 import io.spring.training.boot.ticket_drop.event.api.dto.CreateEventRequest;
 import io.spring.training.boot.ticket_drop.event.api.dto.CreateTierRequest;
-import io.spring.training.boot.ticket_drop.event.api.dto.EventResponse;
-import io.spring.training.boot.ticket_drop.event.api.dto.TierResponse;
-import io.spring.training.boot.ticket_drop.event.api.mapper.EventMapper;
-import io.spring.training.boot.ticket_drop.event.api.mapper.TierMapper;
+import io.spring.training.boot.ticket_drop.event.application.view.EventView;
+import io.spring.training.boot.ticket_drop.event.application.view.EventViewMapper;
+import io.spring.training.boot.ticket_drop.event.application.view.TierView;
+import io.spring.training.boot.ticket_drop.event.application.view.TierViewMapper;
 import io.spring.training.boot.ticket_drop.event.domain.*;
-import io.spring.training.boot.ticket_drop.shared.domain.ReferencedEntityNotFoundException;
-import io.spring.training.boot.ticket_drop.event.infrastructure.EventRepository;
-import io.spring.training.boot.ticket_drop.event.infrastructure.EventSpecification;
 import io.spring.training.boot.ticket_drop.organization.domain.Organization;
-import io.spring.training.boot.ticket_drop.organization.infrastructure.OrganizationRepository;
+import io.spring.training.boot.ticket_drop.organization.domain.OrganizationRepository;
+import io.spring.training.boot.ticket_drop.shared.domain.ReferencedEntityNotFoundException;
 import io.spring.training.boot.ticket_drop.venue.domain.Venue;
-import io.spring.training.boot.ticket_drop.venue.infrastructure.VenueRepository;
+import io.spring.training.boot.ticket_drop.venue.domain.VenueRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.data.web.PagedModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -29,17 +25,23 @@ import java.util.UUID;
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final EventQueries eventQueries;
     private final OrganizationRepository organizationRepository;
     private final VenueRepository venueRepository;
-    private final EventMapper eventMapper;
-    private final TierMapper tierMapper;
+    private final EventViewMapper eventViewMapper;
+    private final TierViewMapper tierViewMapper;
+    private final Clock clock;
 
-    public EventService(EventRepository eventRepository, OrganizationRepository organizationRepository, VenueRepository venueRepository, EventMapper eventMapper, TierMapper tierMapper) {
+    public EventService(EventRepository eventRepository, EventQueries eventQueries,
+                        OrganizationRepository organizationRepository, VenueRepository venueRepository,
+                        EventViewMapper eventViewMapper, TierViewMapper tierViewMapper, Clock clock) {
         this.eventRepository = eventRepository;
+        this.eventQueries = eventQueries;
         this.organizationRepository = organizationRepository;
         this.venueRepository = venueRepository;
-        this.eventMapper = eventMapper;
-        this.tierMapper = tierMapper;
+        this.eventViewMapper = eventViewMapper;
+        this.tierViewMapper = tierViewMapper;
+        this.clock = clock;
     }
 
     private Event eventRequestToEvent(CreateEventRequest request){
@@ -53,65 +55,49 @@ public class EventService {
         return new TicketTier(request.name(), request.price(), request.capacity());
     }
 
-    @Transactional
-    public EventResponse create(CreateEventRequest request){
-        Event event = eventRequestToEvent(request);
-        eventRepository.save(event);
-        return eventMapper.toResponse(event);
-    }
-
-    @Transactional(readOnly = true)
-    public EventResponse getById(UUID id){
-        Event event = eventRepository.findWithTiersById(id).orElseThrow(() -> new EventNotFoundException(id));
-        return eventMapper.toResponse(event);
-    }
-
-    @Transactional(readOnly = true)
-    public PagedModel<EventResponse> list(String city, LocalDate from, LocalDate to, EventStatus status, Pageable pageable){
-        Specification<Event> spec = Specification.unrestricted();
-        if ((city != null) && !city.isBlank())
-            spec = spec.and(EventSpecification.inCity(city));
-
-        if (from != null)
-            spec = spec.and(EventSpecification.onOrAfter(from));
-
-        if (to != null)
-            spec = spec.and(EventSpecification.onOrBefore(to));
-
-        if (status != null)
-            spec = spec.and(EventSpecification.hasStatus(status));
-
-        Page<Event> page = eventRepository.findAll(spec, pageable);
-
-        return new PagedModel<>(page.map(eventMapper::toResponse));
+    private Event load(UUID id) {
+        return eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
     }
 
     @Transactional
-    public TierResponse addTier(UUID eventId, CreateTierRequest request){
-        Event event = eventRepository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
+    public EventView create(CreateEventRequest request){
+        Event event = eventRepository.save(eventRequestToEvent(request));
+        return eventViewMapper.toView(event);
+    }
+
+    public EventView getById(UUID id){
+        return eventQueries.findDetails(id).orElseThrow(() -> new EventNotFoundException(id));
+    }
+
+    public Page<EventView> list(EventFilter filter, Pageable pageable){
+        return eventQueries.search(filter, pageable);
+    }
+
+    @Transactional
+    public TierView addTier(UUID eventId, CreateTierRequest request){
+        Event event = load(eventId);
         TicketTier tier = tierRequestToTier(request);
         event.addTier(tier);
-        eventRepository.flush();
-        return tierMapper.toResponse(tier);
+        eventRepository.save(event);
+        return tierViewMapper.toView(tier);
     }
 
     @Transactional
     public void removeTier(UUID eventId, UUID tierId){
-        Event event = eventRepository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
-        event.removeTier(tierId);
+        load(eventId).removeTier(tierId);
     }
 
     @Transactional
-    public EventResponse publish(UUID id){
-        Event event = eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
-        event.publish(OffsetDateTime.now());
-        return eventMapper.toResponse(event);
+    public EventView publish(UUID id){
+        Event event = load(id);
+        event.publish(OffsetDateTime.now(clock));
+        return eventViewMapper.toView(event);
     }
 
     @Transactional
-    public EventResponse cancel(UUID id){
-        Event event = eventRepository.findById(id).orElseThrow(() -> new EventNotFoundException(id));
+    public EventView cancel(UUID id){
+        Event event = load(id);
         event.cancel();
-        return eventMapper.toResponse(event);
+        return eventViewMapper.toView(event);
     }
 }

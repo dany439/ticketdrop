@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.UUID;
 
-public interface OrganizationRepository extends JpaRepository<Organization, UUID> {
+interface SpringDataOrganizationRepository extends JpaRepository<Organization, UUID> {
     @Query(value = "SELECT e.title AS title, SUM(o.quantity * o.price_per_seat) AS revenue\n" +
             "       FROM events AS e join ticket_tiers AS t ON e.id = t.event_id\n" +
             "       JOIN order_items AS o ON o.ticket_tier_id = t.id\n" +

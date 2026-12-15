@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface EventRepository extends JpaRepository<Event, UUID>, JpaSpecificationExecutor<Event> {
+interface SpringDataEventRepository extends JpaRepository<Event, UUID>, JpaSpecificationExecutor<Event> {
     @EntityGraph(attributePaths = {"tiers", "venue", "organization"})
     Optional<Event> findWithTiersById(UUID id);
 }
