@@ -1,9 +1,9 @@
 package io.spring.training.boot.ticket_drop.organization.api;
 
-import io.spring.training.boot.ticket_drop.organization.api.dto.EventRevenue;
-import io.spring.training.boot.ticket_drop.organization.api.dto.NearlySoldOutEvent;
-import io.spring.training.boot.ticket_drop.organization.api.dto.PercentageSoldPerTier;
-import io.spring.training.boot.ticket_drop.organization.service.OrganizationService;
+import io.spring.training.boot.ticket_drop.organization.application.view.EventRevenue;
+import io.spring.training.boot.ticket_drop.organization.application.view.NearlySoldOutEvent;
+import io.spring.training.boot.ticket_drop.organization.application.view.PercentageSoldPerTier;
+import io.spring.training.boot.ticket_drop.organization.application.OrganizationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

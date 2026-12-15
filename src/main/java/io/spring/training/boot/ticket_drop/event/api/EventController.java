@@ -5,7 +5,7 @@ import io.spring.training.boot.ticket_drop.event.api.dto.CreateTierRequest;
 import io.spring.training.boot.ticket_drop.event.api.dto.EventResponse;
 import io.spring.training.boot.ticket_drop.event.api.dto.TierResponse;
 import io.spring.training.boot.ticket_drop.event.domain.EventStatus;
-import io.spring.training.boot.ticket_drop.event.service.EventService;
+import io.spring.training.boot.ticket_drop.event.application.EventService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;

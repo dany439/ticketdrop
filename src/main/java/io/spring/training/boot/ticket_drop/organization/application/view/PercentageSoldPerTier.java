@@ -1,4 +1,4 @@
-package io.spring.training.boot.ticket_drop.organization.api.dto;
+package io.spring.training.boot.ticket_drop.organization.application.view;
 
 import java.math.BigDecimal;
 

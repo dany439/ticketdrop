@@ -1,4 +1,4 @@
-package io.spring.training.boot.ticket_drop.event.service;
+package io.spring.training.boot.ticket_drop.event.application;
 
 import io.spring.training.boot.ticket_drop.event.api.dto.CreateEventRequest;
 import io.spring.training.boot.ticket_drop.event.api.dto.CreateTierRequest;
@@ -7,12 +7,13 @@ import io.spring.training.boot.ticket_drop.event.api.dto.TierResponse;
 import io.spring.training.boot.ticket_drop.event.api.mapper.EventMapper;
 import io.spring.training.boot.ticket_drop.event.api.mapper.TierMapper;
 import io.spring.training.boot.ticket_drop.event.domain.*;
-import io.spring.training.boot.ticket_drop.event.repository.EventRepository;
-import io.spring.training.boot.ticket_drop.event.repository.EventSpecification;
+import io.spring.training.boot.ticket_drop.shared.domain.ReferencedEntityNotFoundException;
+import io.spring.training.boot.ticket_drop.event.infrastructure.EventRepository;
+import io.spring.training.boot.ticket_drop.event.infrastructure.EventSpecification;
 import io.spring.training.boot.ticket_drop.organization.domain.Organization;
-import io.spring.training.boot.ticket_drop.organization.repository.OrganizationRepository;
+import io.spring.training.boot.ticket_drop.organization.infrastructure.OrganizationRepository;
 import io.spring.training.boot.ticket_drop.venue.domain.Venue;
-import io.spring.training.boot.ticket_drop.venue.repository.VenueRepository;
+import io.spring.training.boot.ticket_drop.venue.infrastructure.VenueRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;

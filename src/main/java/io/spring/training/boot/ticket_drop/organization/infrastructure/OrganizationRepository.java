@@ -1,8 +1,8 @@
-package io.spring.training.boot.ticket_drop.organization.repository;
+package io.spring.training.boot.ticket_drop.organization.infrastructure;
 
-import io.spring.training.boot.ticket_drop.organization.api.dto.EventRevenue;
-import io.spring.training.boot.ticket_drop.organization.api.dto.NearlySoldOutEvent;
-import io.spring.training.boot.ticket_drop.organization.api.dto.PercentageSoldPerTier;
+import io.spring.training.boot.ticket_drop.organization.application.view.EventRevenue;
+import io.spring.training.boot.ticket_drop.organization.application.view.NearlySoldOutEvent;
+import io.spring.training.boot.ticket_drop.organization.application.view.PercentageSoldPerTier;
 import io.spring.training.boot.ticket_drop.organization.domain.Organization;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;

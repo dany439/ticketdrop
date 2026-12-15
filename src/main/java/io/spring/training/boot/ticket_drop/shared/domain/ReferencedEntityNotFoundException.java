@@ -1,4 +1,4 @@
-package io.spring.training.boot.ticket_drop.event.domain;
+package io.spring.training.boot.ticket_drop.shared.domain;
 
 import java.util.UUID;
 

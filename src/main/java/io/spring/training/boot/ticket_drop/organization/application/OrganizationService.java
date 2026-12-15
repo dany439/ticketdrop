@@ -1,10 +1,10 @@
-package io.spring.training.boot.ticket_drop.organization.service;
+package io.spring.training.boot.ticket_drop.organization.application;
 
-import io.spring.training.boot.ticket_drop.organization.api.dto.EventRevenue;
-import io.spring.training.boot.ticket_drop.organization.api.dto.NearlySoldOutEvent;
-import io.spring.training.boot.ticket_drop.organization.api.dto.PercentageSoldPerTier;
+import io.spring.training.boot.ticket_drop.organization.application.view.EventRevenue;
+import io.spring.training.boot.ticket_drop.organization.application.view.NearlySoldOutEvent;
+import io.spring.training.boot.ticket_drop.organization.application.view.PercentageSoldPerTier;
 import io.spring.training.boot.ticket_drop.organization.domain.OrganizationNotFoundException;
-import io.spring.training.boot.ticket_drop.organization.repository.OrganizationRepository;
+import io.spring.training.boot.ticket_drop.organization.infrastructure.OrganizationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

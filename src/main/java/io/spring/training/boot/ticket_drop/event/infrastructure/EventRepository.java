@@ -1,4 +1,4 @@
-package io.spring.training.boot.ticket_drop.event.repository;
+package io.spring.training.boot.ticket_drop.event.infrastructure;
 
 import io.spring.training.boot.ticket_drop.event.domain.Event;
 import org.springframework.data.jpa.repository.EntityGraph;
