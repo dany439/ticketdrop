@@ -67,4 +67,24 @@ public class TicketTier {
     void setEvent(Event event) {
         this.event = event;
     }
+
+    void reserve(int n){
+        if (n <= 0)
+            throw new IllegalArgumentException("Must reserve at least 1 seat");
+
+        if (capacity - sold < n)
+            throw new EventRuleViolationException("Cannot reserve more than the available amount of seats");
+
+        sold += n;
+    }
+
+    void release(int n) {
+        if (n <= 0)
+            throw new IllegalArgumentException("must release at least 1 seat");
+
+        if (n > sold)
+            throw new IllegalArgumentException("Cannot release more than the amount sold");
+
+        sold -= n;
+    }
 }
