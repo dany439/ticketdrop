@@ -12,6 +12,7 @@ http:
       {
         "name": "General",
         "price": 20.00,
+        "currency": "USD",
         "capacity": 500
       }
   auth: inherit

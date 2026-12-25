@@ -12,6 +12,7 @@ http:
       {
         "name": "Balcony",
         "price": 30.00,
+        "currency": "USD",
         "capacity": 50
       }
   auth: inherit

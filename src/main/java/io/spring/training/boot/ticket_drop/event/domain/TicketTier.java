@@ -1,8 +1,8 @@
 package io.spring.training.boot.ticket_drop.event.domain;
 
+import io.spring.training.boot.ticket_drop.shared.domain.Money;
 import jakarta.persistence.*;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
@@ -15,8 +15,10 @@ public class TicketTier {
     @Column(name = "name")
     private String name;
 
-    @Column(name = "price")
-    private BigDecimal price;
+    @Embedded
+    @AttributeOverride(name = "amount", column = @Column(name = "price"))
+    @AttributeOverride(name = "currency", column = @Column(name = "currency"))
+    private Money price;
 
     @Column(name = "capacity")
     private int capacity;
@@ -31,7 +33,7 @@ public class TicketTier {
     protected TicketTier() {
     }
 
-    public TicketTier(String name, BigDecimal price, int capacity) {
+    public TicketTier(String name, Money price, int capacity) {
         this.name = name;
         this.price = price;
         this.capacity = capacity;
@@ -42,7 +44,7 @@ public class TicketTier {
         return name;
     }
 
-    public BigDecimal getPrice() {
+    public Money getPrice() {
         return price;
     }
 
