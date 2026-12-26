@@ -21,11 +21,11 @@ public class Event {
     @Column(name = "title")
     private String name;
 
-    @Column(name= "status")
+    @Column(name = "status")
     @Enumerated(EnumType.STRING)
     private EventStatus status;
 
-    @Column(name= "category")
+    @Column(name = "category")
     @Enumerated(EnumType.STRING)
     private EventCategory category;
 
@@ -33,11 +33,11 @@ public class Event {
     private OffsetDateTime date;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name="org_id")
+    @JoinColumn(name = "org_id")
     private Organization organization;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name="venue_id")
+    @JoinColumn(name = "venue_id")
     private Venue venue;
 
     @OneToMany(mappedBy = "event", cascade = ALL, orphanRemoval = true)
@@ -87,11 +87,11 @@ public class Event {
         return List.copyOf(tiers);
     }
 
-    public void publish(OffsetDateTime now){
+    public void publish(OffsetDateTime now) {
         if (status != EventStatus.DRAFT)
             throw new EventRuleViolationException("Only a DRAFT can be published, this one is " + status);
 
-        if(!this.date.isAfter(now))
+        if (!this.date.isAfter(now))
             throw new EventRuleViolationException("Cannot publish an event that has already happened");
 
         if (tiers.isEmpty())
@@ -100,26 +100,30 @@ public class Event {
         this.status = EventStatus.PUBLISHED;
     }
 
-    public void cancel(){
+    public void cancel() {
         if (status == EventStatus.CANCELLED)
             throw new EventRuleViolationException("Cannot cancel a canceled event");
         this.status = EventStatus.CANCELLED;
     }
 
-    public void addTier(TicketTier tier){
+    public void addTier(TicketTier tier) {
         if (status != EventStatus.DRAFT)
             throw new EventRuleViolationException("Tiers can only be modified when the status is DRAFT");
 
 
-        boolean exists= tiers.stream().anyMatch(item -> item.getName().equalsIgnoreCase(tier.getName()));
+        boolean exists = tiers.stream().anyMatch(item -> item.getName().equalsIgnoreCase(tier.getName()));
 
         if (exists)
             throw new EventRuleViolationException("Tier '" + tier.getName() + "' already exists");
+
+        if (!tiers.isEmpty() && !tiers.getFirst().getPrice().currency().equals(tier.getPrice().currency()))
+            throw new EventRuleViolationException("Added tier currency does not match existing tiers currency");
+
         tiers.add(tier);
         tier.setEvent(this);
     }
 
-    public void removeTier(UUID tierID){
+    public void removeTier(UUID tierID) {
         if (status != EventStatus.DRAFT)
             throw new EventRuleViolationException("Tiers can only be modified when the status is DRAFT");
 
@@ -130,5 +134,34 @@ public class Event {
         }
     }
 
+    public void reserve(UUID tierId, int n, OffsetDateTime now) {
+        if (this.status != EventStatus.PUBLISHED)
+            throw new EventRuleViolationException("Cannot reserve seats in a non-published event");
+
+        if (!now.isBefore(date))
+            throw new EventRuleViolationException("Cannot reserve a past event");
+
+        tier(tierId).reserve(n);
+    }
+
+    public TicketTier tier(UUID tierId) {
+        boolean found = false;
+        TicketTier result = null;
+        for (TicketTier tier : tiers) {
+            if (tier.getId().equals(tierId)) {
+                result = tier;
+                found = true;
+            }
+        }
+
+        if (!found)
+            throw new TierNotFoundException(tierId);
+
+        return result;
+    }
+
+    public void release(UUID tierId, int n) {
+        tier(tierId).release(n);
+    }
 
 }

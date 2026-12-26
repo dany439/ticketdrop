@@ -2,10 +2,16 @@ package io.spring.training.boot.ticket_drop.event.api;
 
 import io.spring.training.boot.ticket_drop.event.api.dto.CreateEventRequest;
 import io.spring.training.boot.ticket_drop.event.api.dto.CreateTierRequest;
-import io.spring.training.boot.ticket_drop.event.api.dto.EventResponse;
-import io.spring.training.boot.ticket_drop.event.api.dto.TierResponse;
+import io.spring.training.boot.ticket_drop.event.application.EventFilter;
+import io.spring.training.boot.ticket_drop.event.application.view.EventView;
+import io.spring.training.boot.ticket_drop.event.application.view.TierView;
 import io.spring.training.boot.ticket_drop.event.domain.EventStatus;
-import io.spring.training.boot.ticket_drop.event.service.EventService;
+import io.spring.training.boot.ticket_drop.event.application.AddTierUseCase;
+import io.spring.training.boot.ticket_drop.event.application.CancelEventUseCase;
+import io.spring.training.boot.ticket_drop.event.application.CreateEventUseCase;
+import io.spring.training.boot.ticket_drop.event.application.EventQueryService;
+import io.spring.training.boot.ticket_drop.event.application.PublishEventUseCase;
+import io.spring.training.boot.ticket_drop.event.application.RemoveTierUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -13,7 +19,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
@@ -32,11 +37,21 @@ import java.util.UUID;
 @RequestMapping("/events")
 public class EventController {
 
-    private final EventService eventService;
+    private final CreateEventUseCase createEvent;
+    private final AddTierUseCase addTier;
+    private final RemoveTierUseCase removeTier;
+    private final PublishEventUseCase publishEvent;
+    private final CancelEventUseCase cancelEvent;
+    private final EventQueryService eventQueries;
 
-    @Autowired
-    public EventController(EventService eventService) {
-        this.eventService = eventService;
+    public EventController(CreateEventUseCase createEvent, AddTierUseCase addTier, RemoveTierUseCase removeTier,
+                           PublishEventUseCase publishEvent, CancelEventUseCase cancelEvent, EventQueryService eventQueries) {
+        this.createEvent = createEvent;
+        this.addTier = addTier;
+        this.removeTier = removeTier;
+        this.publishEvent = publishEvent;
+        this.cancelEvent = cancelEvent;
+        this.eventQueries = eventQueries;
     }
 
     @Operation(summary = "Create an event", description = "Creates an event in DRAFT status. The Location header points to the new event.")
@@ -45,8 +60,8 @@ public class EventController {
             @ApiResponse(responseCode = "400", description = "Invalid request body", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PostMapping
-    public ResponseEntity<EventResponse> createEvent(@Valid @RequestBody CreateEventRequest request) {
-        var response = eventService.create(request);
+    public ResponseEntity<EventView> createEvent(@Valid @RequestBody CreateEventRequest request) {
+        var response = createEvent.execute(request.toCommand());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(response.id()).toUri();
         return ResponseEntity.created(location).body(response);
     }
@@ -58,8 +73,8 @@ public class EventController {
             @ApiResponse(responseCode = "404", description = "Event not found", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @GetMapping("/{id}")
-    public ResponseEntity<EventResponse> findById(@PathVariable UUID id) {
-        var response = eventService.getById(id);
+    public ResponseEntity<EventView> findById(@PathVariable UUID id) {
+        var response = eventQueries.getById(id);
         return ResponseEntity.ok(response);
     }
 
@@ -69,13 +84,13 @@ public class EventController {
             @ApiResponse(responseCode = "400", description = "Invalid date, status or sort property", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @GetMapping
-    public ResponseEntity<PagedModel<EventResponse>> findAll(@RequestParam(required = false) String city,
+    public ResponseEntity<PagedModel<EventView>> findAll(@RequestParam(required = false) String city,
                                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                                                              @RequestParam(required = false) EventStatus status,
                                                              @PageableDefault(size = 20, sort = "date") Pageable pageable) {
-        var response = eventService.list(city, from, to, status, pageable);
-        return ResponseEntity.ok(response);
+        var page = eventQueries.list(new EventFilter(city, from, to, status), pageable);
+        return ResponseEntity.ok(new PagedModel<>(page));
     }
 
     @Operation(summary = "Add a ticket tier", description = "Only allowed while the event is DRAFT. Tier names must be unique per event (case-insensitive).")
@@ -86,8 +101,8 @@ public class EventController {
             @ApiResponse(responseCode = "409", description = "Event is not DRAFT, or a tier with that name exists", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PostMapping("/{id}/tiers")
-    public ResponseEntity<TierResponse> addTier(@PathVariable UUID id, @Valid @RequestBody CreateTierRequest request) {
-        var response = eventService.addTier(id, request);
+    public ResponseEntity<TierView> addTier(@PathVariable UUID id, @Valid @RequestBody CreateTierRequest request) {
+        var response = addTier.execute(id, request.toCommand());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{tierId}").buildAndExpand(response.id()).toUri();
         return ResponseEntity.created(location).body(response);
     }
@@ -100,7 +115,7 @@ public class EventController {
     })
     @DeleteMapping("/{id}/tiers/{tierId}")
     public ResponseEntity<Void> removeTier(@PathVariable UUID id, @PathVariable UUID tierId) {
-        eventService.removeTier(id, tierId);
+        removeTier.execute(id, tierId);
         return ResponseEntity.noContent().build();
     }
 
@@ -111,8 +126,8 @@ public class EventController {
             @ApiResponse(responseCode = "409", description = "Event is not DRAFT, has no tiers, or its date has passed", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PostMapping("/{id}/publish")
-    public ResponseEntity<EventResponse> publish(@PathVariable UUID id) {
-        var response = eventService.publish(id);
+    public ResponseEntity<EventView> publish(@PathVariable UUID id) {
+        var response = publishEvent.execute(id);
         return ResponseEntity.ok(response);
     }
 
@@ -123,8 +138,8 @@ public class EventController {
             @ApiResponse(responseCode = "409", description = "Event is already cancelled", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     @PostMapping("/{id}/cancel")
-    public ResponseEntity<EventResponse> cancel(@PathVariable UUID id) {
-        var response = eventService.cancel(id);
+    public ResponseEntity<EventView> cancel(@PathVariable UUID id) {
+        var response = cancelEvent.execute(id);
         return ResponseEntity.ok(response);
     }
 

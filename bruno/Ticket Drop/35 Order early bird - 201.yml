@@ -1,0 +1,28 @@
+info:
+  name: Order early bird - 201
+  type: http
+  seq: 35
+
+http:
+  method: POST
+  url: http://localhost:8080/holds/00000000-0000-0000-0000-000000000412/confirm
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.items[0].pricePerSeat.amount
+      operator: eq
+      value: "35"
+    - expression: res.body.total.amount
+      operator: eq
+      value: "70"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

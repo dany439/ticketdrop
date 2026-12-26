@@ -1,0 +1,28 @@
+info:
+  name: Order with unknown code - 409
+  type: http
+  seq: 40
+
+http:
+  method: POST
+  url: http://localhost:8080/holds/00000000-0000-0000-0000-000000000417/confirm
+  body:
+    type: json
+    data: |-
+      {
+        "promoCode": "NOPE"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

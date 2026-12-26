@@ -1,0 +1,36 @@
+info:
+  name: Add early bird and promo codes - 400
+  type: http
+  seq: 32
+
+http:
+  method: POST
+  url: http://localhost:8080/events/{{pricingEventId}}/tiers
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Both",
+        "price": 50.00,
+        "currency": "USD",
+        "capacity": 100,
+        "earlyBird": { "price": 35.00, "until": "2027-03-01T00:00:00+02:00" },
+        "promoCodes": [
+          { "code": "STUDENT", "type": "PERCENT", "value": 20 },
+          { "code": "FRIENDS", "type": "FIXED", "value": 15 }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

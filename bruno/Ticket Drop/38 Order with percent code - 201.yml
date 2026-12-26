@@ -1,0 +1,34 @@
+info:
+  name: Order with percent code - 201
+  type: http
+  seq: 38
+
+http:
+  method: POST
+  url: http://localhost:8080/holds/00000000-0000-0000-0000-000000000415/confirm
+  body:
+    type: json
+    data: |-
+      {
+        "promoCode": "student"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.items[0].pricePerSeat.amount
+      operator: eq
+      value: "40"
+    - expression: res.body.total.amount
+      operator: eq
+      value: "80"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
