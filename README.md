@@ -74,3 +74,43 @@ docker compose exec db psql -U ticketdrop -d ticketdrop   # open a psql shell
 ### N + 1 on GET /events
 it used to take about 100+ queries to fetch 50 events due to having to fetch venues, tiers, and organizations individually. \
 After adding `spring.jpa.properties.hibernate.default_batch_fetch_size=50` it takes about 5 queries, and up to 8 with 100 events.
+
+## Module 4: Architecture (DDD, SOLID, patterns)
+
+### How the code is organized
+
+One package per feature (`event`, `order`, `organization`, `venue`), and each feature has 4 layers:
+
+- `domain`: the business rules. No Spring in here, only JPA annotations.
+- `application`: one class per use case (`PublishEventUseCase`, `PlaceOrderUseCase`...)
+- `infrastructure`: the database code, it implements the interfaces that the domain defines
+- `api`: controllers and request DTOs
+
+Dependencies only point inward: `api -> application -> domain <- infrastructure`. `ArchitectureTest` fails the build if a class breaks this. The why is in [ADR 001](docs/adr/001-layering.md).
+
+### Decisions
+
+- `Money` is an amount with its currency. Adding USD to EUR throws, and discounts round with `HALF_UP`.
+- `Event` owns its tiers and `Order` owns its items, so every change goes through them and the rules can't be skipped. Between them they only keep ids, so code that has an order can't change the event.
+- An order item keeps its own copy of the price, so changing a tier's price later doesn't change old orders.
+- Each tier has one pricing type, and each type has its own strategy class:
+
+| Pricing type | Price per seat |
+| --- | --- |
+| `REGULAR` | the tier price |
+| `EARLY_BIRD` | a cheaper price until a date, then the tier price |
+| `PROMO_CODE` | a percent or a fixed amount off with a valid code, the tier price without one |
+
+### Placing an order
+
+`POST /holds/{id}/confirm` turns a hold into an order. The body is optional: `{ "promoCode": "STUDENT" }`
+
+Holds can't be created from the API yet (Module 5), so the dev data has some ready to use. A hold works only once; restarting the app resets them.
+
+### Tests
+
+```
+.\mvnw.cmd test "-Dtest=ArchitectureTest"   # check the layer rules
+```
+
+The API requests are in `bruno/`, run the collection in order while the app is running.
