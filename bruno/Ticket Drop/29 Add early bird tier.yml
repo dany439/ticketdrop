@@ -1,0 +1,36 @@
+info:
+  name: Add early bird tier
+  type: http
+  seq: 29
+
+http:
+  method: POST
+  url: http://localhost:8080/events/{{pricingEventId}}/tiers
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Early",
+        "price": 50.00,
+        "currency": "USD",
+        "capacity": 100,
+        "earlyBird": { "price": 35.00, "until": "2027-03-01T00:00:00+02:00" }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("earlyBirdTierId", res.body.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

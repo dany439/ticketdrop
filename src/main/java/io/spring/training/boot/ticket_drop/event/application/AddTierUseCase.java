@@ -27,6 +27,9 @@ public class AddTierUseCase {
     public TierView execute(UUID eventId, AddTierCommand command) {
         Event event = eventRepository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
         TicketTier tier = new TicketTier(command.name(), command.price(), command.capacity());
+        if (command.earlyBird() != null)
+            tier.useEarlyBird(command.earlyBird().price(), command.earlyBird().until());
+        command.promoCodes().forEach(tier::addPromoCode);
         event.addTier(tier);
         eventRepository.save(event); // flushes, so the new tier has its id
         return tierViewMapper.toView(tier);
