@@ -1,0 +1,22 @@
+info:
+  name: Order same hold again - 409
+  type: http
+  seq: 34
+
+http:
+  method: POST
+  url: http://localhost:8080/holds/00000000-0000-0000-0000-000000000411/confirm
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,22 @@
+info:
+  name: Order unknown hold - 404
+  type: http
+  seq: 42
+
+http:
+  method: POST
+  url: http://localhost:8080/holds/00000000-0000-0000-0000-000000000000/confirm
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

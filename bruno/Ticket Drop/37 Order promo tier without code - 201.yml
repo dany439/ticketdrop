@@ -1,0 +1,28 @@
+info:
+  name: Order promo tier without code - 201
+  type: http
+  seq: 37
+
+http:
+  method: POST
+  url: http://localhost:8080/holds/00000000-0000-0000-0000-000000000414/confirm
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.items[0].pricePerSeat.amount
+      operator: eq
+      value: "50"
+    - expression: res.body.total.amount
+      operator: eq
+      value: "100"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
