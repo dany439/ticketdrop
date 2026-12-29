@@ -1,0 +1,33 @@
+info:
+  name: Add tier decimals in JPY - 400
+  type: http
+  seq: 43
+
+http:
+  method: POST
+  url: http://localhost:8080/events/00000000-0000-0000-0000-000000000400/tiers
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Test",
+        "capacity": 5,
+        "price": 10.50,
+        "currency": "JPY"
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body.errors[0].field
+      operator: eq
+      value: price
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

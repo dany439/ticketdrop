@@ -1,6 +1,8 @@
 package io.spring.training.boot.ticket_drop.event.api.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.spring.training.boot.ticket_drop.event.api.validation.CurrencyCode;
+import io.spring.training.boot.ticket_drop.event.api.validation.DecimalPrice;
 import io.spring.training.boot.ticket_drop.event.application.command.AddTierCommand;
 import io.spring.training.boot.ticket_drop.event.domain.DiscountType;
 import io.spring.training.boot.ticket_drop.event.domain.PromoCode;
@@ -14,10 +16,11 @@ import java.util.Currency;
 import java.util.List;
 
 /** earlyBird and promoCodes are optional, and a tier can have only one of them. */
+@DecimalPrice
 public record CreateTierRequest(
         @NotBlank @Size(max=100) String name,
         @NotNull @DecimalMin("0.01") @Digits(integer=6, fraction=2) BigDecimal price,
-        @NotNull Currency currency,
+        @NotNull @CurrencyCode Currency currency,
         @Positive int capacity,
         @Valid EarlyBirdRequest earlyBird,
         List<@NotNull @Valid PromoCodeRequest> promoCodes) {
